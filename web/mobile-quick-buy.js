@@ -1,3 +1,4 @@
+import {quickBuyLayout} from '../shared/mobile-quick-buy-layout.mjs';
 (()=>{
  let active;
  const ns='http://www.w3.org/2000/svg';
@@ -14,10 +15,19 @@
   if(focus&&trigger.isConnected)trigger.focus({preventScroll:true});
  }
  function position(){
-  if(!active)return;const{panel,card}=active,rect=card.querySelector('.card-photo').getBoundingClientRect(),width=Math.min(220,Math.max(144,rect.width*.72));
+  if(!active)return;const{panel,card}=active,rect=card.querySelector('.card-photo').getBoundingClientRect(),mobile=matchMedia('(max-width:850px), (pointer:coarse)').matches;
+  const picker=panel.querySelector('.radial-colors'),outside=mobile||panel.querySelectorAll('.radial-size').length>4;
+  panel.classList.toggle('is-touch-layout',mobile);picker.classList.toggle('radial-colors-under',outside);
+  const rowCount=picker.children.length,estimatedRow=outside?(mobile?Math.ceil(rowCount/4)*44+10:36):0;
+  const viewport={width:document.documentElement.clientWidth,height:document.documentElement.clientHeight};
+  const provisional=quickBuyLayout(rect,viewport,mobile,estimatedRow);
+  panel.style.width=`${provisional.width}px`;panel.classList.toggle('is-compact',provisional.width<180);
+  const rowHeight=outside?picker.getBoundingClientRect().height+6:0;
+  const {width,left,top}=quickBuyLayout(rect,viewport,mobile,rowHeight);
   panel.style.width=`${width}px`;panel.classList.toggle('is-compact',width<180);
-  panel.style.left=`${Math.max(8,Math.min(innerWidth-width-8,rect.left+(rect.width-width)/2))}px`;
-  panel.style.top=`${rect.bottom-width*.84}px`;if(active.labelWidth!==width){active.labelWidth=width;fitLabels();}
+  panel.style.left=`${left}px`;panel.style.top=`${top}px`;
+  // Label fitting depends on full geometry, including changes to the mobile layout.
+  if(active.labelWidth!==width){active.labelWidth=width;fitLabels();}
  }
  function fitLabels(){
   if(!active)return;const wheel=active.panel.querySelector('.quick-wheel'),bounds=wheel.getBoundingClientRect(),radius=bounds.width/2,center={x:bounds.left+radius,y:bounds.top+radius};

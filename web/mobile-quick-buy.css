@@ -32,3 +32,9 @@
 .card-quick-inline.is-compact .radial-size-pair{font-size:10px}
 .card-quick-inline.is-compact .radial-bag svg{width:20px;height:20px}
 .card-quick-inline.is-compact .radial-colors:not(.radial-colors-under) button{width:24px;height:24px}
+
+/* Enlarge narrow-screen quick-buy hit areas without enlarging product thumbnails. */
+.card-quick-inline.is-touch-layout:not(.is-compact) .radial-size{width:44px;min-width:44px;height:44px}
+.card-quick-inline.is-touch-layout .radial-colors-under{display:flex;flex-wrap:wrap;width:max-content;max-width:min(190px,100%);gap:0}
+.card-quick-inline.is-touch-layout .radial-colors-under button{width:44px;height:44px}
+.card-quick-inline.is-touch-layout .radial-colors-under .color-dot{width:18px;height:18px}

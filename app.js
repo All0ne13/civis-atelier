@@ -2,6 +2,7 @@ import {patchContents,patchElement} from './web/dom-patch.js';
 import {footerContent} from './shared/footer.mjs';
 import {publicHref,pageFacts} from './shared/seo.mjs';
 import {applySeo} from './web/seo-client.js';
+import {restoreCart} from './shared/cart-restore.mjs';
 (() => {
   'use strict';
   const products=window.CATALOGUE, uk=window.UK;
@@ -33,7 +34,7 @@ import {applySeo} from './web/seo-client.js';
   const sizeAvailable=(p,size)=>p.sizes.includes(size)&&!p.unavailableSizes?.includes(size);
   const cartCount=()=>state.cart.reduce((sum,x)=>sum+x.qty,0);
   const save=()=>{try{localStorage.setItem('civis-atelier-preview',JSON.stringify({cart:state.cart,wish:state.wish,locale:state.locale}))}catch{}};
-  try{const saved=JSON.parse(localStorage.getItem('civis-atelier-preview')||'null');if(saved){state.locale=saved.locale==='en'?'en':'uk';state.wish=(saved.wish||[]).filter(id=>pById(id));for(const x of saved.cart||[]){const p=pById(x.id);if(!p||!p.colors.includes(x.color)||!p.sizes.includes(x.size))continue;const qty=Math.min(Math.max(0,Math.floor(Number(x.qty)||0)),remain(p));if(qty)state.cart.push({...x,qty});}}}catch{}
+  try{const saved=JSON.parse(localStorage.getItem('civis-atelier-preview')||'null');if(saved){state.locale=saved.locale==='en'?'en':'uk';state.wish=(saved.wish||[]).filter(id=>pById(id));state.cart=restoreCart(saved.cart,products);save();}}catch{}
   const routeLink=(page,label,extra='')=>`<a href="${esc(publicHref(page==='home'?'/':'/'+page,state.locale,{category:extra.match(/data-category="([^"]+)"/)?.[1],new:extra.includes('data-new="true"')}))}" data-page="${page}" ${extra}>${esc(cleanLabel(label))}</a>`;
   function renderHeader(){
     patchContents('#header',`<nav class="desktop-nav" aria-label="${esc(t('Main'))}">${routeLink('home',t('Home'),state.page==='home'?'aria-current="page"':'')}${routeLink('catalogue',t('Collections'),'data-reset="true" '+(state.page==='catalogue'&&!state.filters.new?'aria-current="page"':''))}${routeLink('catalogue',L('Новинки','New'),'data-new="true" '+(state.page==='catalogue'&&state.filters.new?'aria-current="page"':''))}</nav><button class="icon-button menu-button" data-action="menu" aria-label="${esc(t('Open menu'))}">${icon('menu')}</button><a href="${publicHref('/',state.locale)}" data-page="home" class="brand" aria-label="${esc(t('Civis Atelier home'))}"><img src="assets/brand/civis-atelier.svg" width="1315" height="512" alt="Civis Atelier"></a><div class="header-actions"><button class="icon-button search-icon" data-action="search" aria-label="${esc(t('Search'))}">${icon('search')}</button><button class="icon-button wishlist-control" data-action="wishlist" aria-label="${esc(t('Wishlist'))} (${state.wish.length})">${icon('heart')}</button><button class="locale" data-action="locale" aria-label="${state.locale==='uk'?'УКР':'EN'}: ${L('Змінити мову на англійську','Switch language to Ukrainian')}">${state.locale==='uk'?'УКР':'EN'}</button><button class="icon-button account-control ${window.CivisAccount.current()?'is-signed-in':''}" data-action="account" aria-label="${esc(t('My account'))}">${icon('user')}</button><button class="cart-control" data-action="cart" aria-label="${esc(t('Cart'))} ${cartCount()}"><span class="cart-label">${t('Cart')}</span>${icon('cart')}<span class="count">${cartCount()}</span></button></div>`);

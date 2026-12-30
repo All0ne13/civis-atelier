@@ -27,7 +27,8 @@ await cp('web/cover-and-actions.css','public/cover-and-actions.css');
 await writeFile('public/legal.html',(await readFile('public/legal.html','utf8')).replace('</head>','<link rel="stylesheet" href="/cover-and-actions.css"></head>'));
 await writeFile('public/legal.html',(await readFile('public/legal.html','utf8')).replace('</head>','<script defer src="/scroll-reveal.js"></script></head>'));
 for(const file of ['order-status.js','order-status.css'])await cp(`web/${file}`,`public/${file}`);
-for(const file of ['mobile-quick-buy.js','mobile-quick-buy.css'])await cp(`web/${file}`,`public/${file}`);
+await cp('web/mobile-quick-buy.css','public/mobile-quick-buy.css');
+await build({entryPoints:['web/mobile-quick-buy.js'],bundle:true,format:'iife',target:'es2020',minify:true,legalComments:'eof',outfile:'public/mobile-quick-buy.js'});
 for(const file of ['cookie-consent.js','cookie-consent.css'])await cp(`web/${file}`,`public/${file}`);
 for(const file of ['size-guide.js','size-guide.css','admin-size-guide.js'])await cp(`web/${file}`,`public/${file}`);
 // Keep the customer-facing brand independent of the authentication instance name.
